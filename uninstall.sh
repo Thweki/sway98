@@ -16,7 +16,12 @@ export SWAY98_ROOT
 # shellcheck source=lib/manifest.sh
 . "$SWAY98_ROOT/lib/manifest.sh"
 
+# shellcheck source=lib/preflight.sh
+. "$SWAY98_ROOT/lib/preflight.sh"
+
 ONLY=""
+PREFLIGHT=0
+LIST=0
 
 usage() {
     cat <<EOF
@@ -27,6 +32,7 @@ Usage: ./uninstall.sh [options]
   -n, --dry-run      show what would be reverted, change nothing
   -y, --yes          assume yes
       --only MODULE  revert a single module
+      --preflight    inspect installed files and original backups without rolling back
       --list         show what the manifest currently holds
   -h, --help         this text
 EOF
@@ -37,8 +43,11 @@ parse_args() {
         case "$1" in
             -n|--dry-run) export SWAY98_DRY_RUN=1; shift ;;
             -y|--yes)     export SWAY98_ASSUME_YES=1; shift ;;
-            --only)       ONLY="${2:?--only needs an argument}"; shift 2 ;;
-            --list)       list_manifest; exit 0 ;;
+            --only)
+                [[ -n "${2:-}" && "$2" != -* ]] || die '--only needs a module name'
+                ONLY="$2"; shift 2 ;;
+            --list)       LIST=1; shift ;;
+            --preflight)  PREFLIGHT=1; shift ;;
             -h|--help)    usage; exit 0 ;;
             *)            usage >&2; die "unknown option: $1" ;;
         esac
@@ -69,7 +78,18 @@ archive_manifest() {
 }
 
 main() {
+    # Inspection must not append to a caller-supplied log, even on usage errors.
+    local arg
+    for arg in "$@"; do
+        if [[ "$arg" == --preflight ]]; then SWAY98_LOG=""; break; fi
+    done
     parse_args "$@"
+    if ((PREFLIGHT)); then
+        ((LIST == 0)) || die '--preflight cannot be combined with --list'
+        sway98_preflight "$ONLY"
+        return
+    fi
+    if ((LIST)); then list_manifest; return; fi
 
     if [[ ! -s "$(manifest_files)" && ! -s "$(manifest_commands)" ]]; then
         info "nothing to revert (no manifest at $SWAY98_STATE)"

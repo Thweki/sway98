@@ -65,6 +65,11 @@ else
 fi
 installed=$(find "$HOME" -type f -not -path "$HOME/.cache/*" | wc -l)
 
+if "$SWAY98_ROOT/uninstall.sh" --preflight >"$SANDBOX/preflight.log" 2>&1; then
+    preflight_rc=0
+else
+    preflight_rc=1
+fi
 if "$SWAY98_ROOT/uninstall.sh" --yes >"$SANDBOX/uninstall.log" 2>&1; then
     uninstall_rc=0
 else
@@ -73,14 +78,15 @@ fi
 snapshot >"$SANDBOX/after.txt"
 
 printf 'install rc=%s (files installed: %s)\n' "$install_rc" "$installed"
+printf 'preflight rc=%s\n' "$preflight_rc"
 printf 'uninstall rc=%s (entries left: %s)\n' "$uninstall_rc" "$(wc -l <"$SANDBOX/after.txt")"
 
-if [[ "$install_rc" == "0" && "$uninstall_rc" == "0" ]] \
+if [[ "$install_rc" == "0" && "$preflight_rc" == "0" && "$uninstall_rc" == "0" ]] \
     && diff -q "$SANDBOX/before.txt" "$SANDBOX/after.txt" >/dev/null; then
     echo "ok   real tree: entry-for-entry identical after rollback"
     exit 0
 fi
 
-echo "FAIL real tree: rollback left something behind" >&2
+echo "FAIL real tree: check install, preflight and uninstall logs in $SANDBOX" >&2
 diff "$SANDBOX/before.txt" "$SANDBOX/after.txt" | head -20 >&2 || true
 exit 1

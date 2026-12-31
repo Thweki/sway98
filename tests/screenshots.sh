@@ -64,9 +64,9 @@ cleanup() {
     local leaked=0
     for pid in /proc/[0-9]*; do
         pid="${pid#/proc/}"
-        # /proc/<pid>/environ is unreadable for processes that cleared their
-        # dumpable flag; the subshell keeps the shell's own error quiet.
-        if (tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | grep -q "XDG_RUNTIME_DIR=$RT") 2>/dev/null; then
+        # Exact NUL-delimited matches avoid prefix collisions and a SIGPIPE
+        # race. Entries can disappear or become unreadable during shutdown.
+        if grep -Fzxq -- "XDG_RUNTIME_DIR=$RT" "/proc/$pid/environ" 2>/dev/null; then
             kill "$pid" 2>/dev/null || true
             leaked=$((leaked + 1))
         fi

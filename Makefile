@@ -9,9 +9,9 @@ SHELL_FILES := $(shell find . -name '*.sh' -not -path './.git/*')
 # recipes serial even with -j or inherited MAKEFLAGS, including explicit goals.
 .NOTPARALLEL:
 
-.PHONY: check check-make check-syntax check-shellcheck check-selection check-sandbox check-dryrun check-roundtrip check-real check-hashes check-presets check-install-status check-verify check-ini check-include-block check-include-trimming check-real-isolation check-plan check-exclusions check-rollback-quoting check-manifest-paths check-upstream install-hooks
+.PHONY: check check-make check-syntax check-shellcheck check-selection check-sandbox check-dryrun check-roundtrip check-real check-hashes check-presets check-install-status check-verify check-preflight check-ini check-include-block check-include-trimming check-real-isolation check-plan check-exclusions check-rollback-quoting check-manifest-paths check-upstream install-hooks
 
-check: check-make check-syntax check-shellcheck check-selection check-sandbox check-hashes check-presets check-install-status check-verify check-ini check-include-block check-include-trimming check-real-isolation check-plan check-exclusions check-rollback-quoting check-manifest-paths check-upstream
+check: check-make check-syntax check-shellcheck check-selection check-sandbox check-hashes check-presets check-install-status check-verify check-preflight check-ini check-include-block check-include-trimming check-real-isolation check-plan check-exclusions check-rollback-quoting check-manifest-paths check-upstream
 
 check-make:
 	@bash tests/check-make.sh
@@ -27,6 +27,9 @@ check-ini:
 
 check-include-block:
 	@bash tests/include-block.sh
+
+check-preflight:
+	@bash tests/rollback-preflight.sh
 
 check-verify:
 	@bash tests/verify-files.sh

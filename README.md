@@ -123,6 +123,8 @@ untouched. A missing path is cloned at the pin.
 ./install.sh --modules theme,gtk,sway
 ./install.sh --recommended           the set that gives you the look fastest
 ./install.sh --only waybar           add or refresh a single module
+./uninstall.sh --preflight           inspect edits and original backup integrity
+./uninstall.sh --preflight --only gtk  check the scope of one module
 ./uninstall.sh --dry-run             see the rollback first
 ./uninstall.sh --only firefox        roll back one module
 ```
@@ -151,6 +153,28 @@ for presence and type but reported as **UNVERIFIED**, since their targets are no
 stored in the manifest. A symlinked manifest is refused. Permissions, backups
 and desktop settings are not checked;
 a successful exit does not certify those or the symlink targets.
+
+### Inspect a rollback
+
+Run `./uninstall.sh --preflight` before reverting changes. The report counts
+planned removals and restorations and prints only flagged paths. Read the
+**INSTALLED** and **ORIGINAL** columns separately. A changed installed file
+may contain edits you want to save. A missing, changed or unreadable original
+means you should locate a good backup before uninstalling.
+
+The first record determines the owner and original backup. The latest record
+determines the expected installed contents. With `--only MODULE`, a **shared**
+path also affects another module and a **skipped** path belongs to another
+first owner. Both need review. Backups outside the configured backup tree,
+paths with linked parents and incomplete originals are flagged conservatively.
+
+The command is read only, even with `--yes`. It returns 1 for flagged paths
+or unreadable or malformed records, and 0 otherwise. Link targets are not
+recorded, so the summary counts unverified installed links separately.
+Commands and directory records are counted without displaying or running
+commands. Permissions, desktop state and later changes are outside this
+check. Ordinary uninstall still runs independently. Use `--dry-run` to see
+individual actions. Use `--list` separately.
 
 `--plan` accepts the same module selections as installation, including the
 plain-text interactive picker. It shows each selected module's intended changes,
