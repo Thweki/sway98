@@ -94,9 +94,19 @@ sudo pacman -S --needed sway waybar kitty wofi mako swaylock fcitx5 fcitx5-gtk \
 ./install.sh --modules theme,gtk,sway
 ./install.sh --recommended           推荐集（最快看到效果）
 ./install.sh --only waybar           单独装/刷新一个模块
+./uninstall.sh --preflight           检查本地修改与原始备份
+./uninstall.sh --preflight --only gtk  检查单个模块的回滚范围
 ./uninstall.sh --dry-run             先看回滚清单
 ./uninstall.sh --only firefox        只回滚一个模块
 ```
+
+## 卸载前先检查
+
+`./uninstall.sh --preflight` 只读检查当前清单，列出需要留意的路径，统计预计移除、还原的文件数。看 **INSTALLED** 一栏可以判断文件是否在安装后改过。看 **ORIGINAL** 可以判断原始备份是否完好。遇到改动，先另存自己的修改。遇到缺失或损坏的备份，先找回可用的副本。
+
+同一路径按第一次安装确定归属和原始备份，按最后一次安装核对当前内容。配合 `--only` 时，**shared** 表示还会影响其他模块，**skipped** 表示最初归属其他模块，单独回滚会跳过。备份在指定目录外、父目录包含符号链接或原始记录不完整也会提示。
+
+有风险路径或清单无法正常读取时退出码为 1，否则为 0。清单没有记录链接目标，未验证的链接单独计数。命令和目录只统计条数，不显示或执行命令。检查不涉及权限和桌面设置，即使使用 `--yes` 也不会执行卸载。实际卸载仍需单独运行。用 `--dry-run` 可查看具体动作，`--list` 需单独使用。
 
 ## 如实说明的边界
 
